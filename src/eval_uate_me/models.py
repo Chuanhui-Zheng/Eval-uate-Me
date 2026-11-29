@@ -8,15 +8,20 @@ from typing import Any, TypedDict
 class TraceStep(TypedDict, total=False):
     """Recommended schema for a single entry in TargetOutput.trace.
 
-    ``tool`` is required; all other fields are optional and domain-specific.
-    LLM-call steps typically carry ``model``; tool-call steps carry domain fields
-    (e.g. ``cve_id``, ``found``) alongside the tool name.  ``round`` identifies
-    which iteration of a multi-turn loop the step belongs to.
+    For tool calls, use ``tool`` plus ``args`` (or ``arguments``) so built-in
+    graders can inspect tool selection and parameters. ``result`` and ``error``
+    are optional evidence. LLM-call steps may carry ``model``; ``round``
+    identifies an iteration of a multi-turn loop. Add domain-specific fields
+    as needed.
 
     Plugins are free to add arbitrary extra keys.  Graders that inspect the trace
     should access only the keys they know about and ignore the rest.
     """
     tool: str          # e.g. "openrouter_chat_completion", "lookup_cve", "run_query"
+    args: dict[str, Any]
+    arguments: dict[str, Any]  # accepted alias for args
+    result: Any
+    error: str
     round: int | str   # loop iteration; "final" for the constrained-output turn
     model: str         # LLM model identifier (for LLM-call steps)
     found: bool        # whether a lookup hit the knowledge base

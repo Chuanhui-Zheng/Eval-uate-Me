@@ -79,8 +79,8 @@ cases.jsonl ─► Runner ─► ExecPolicy ─► Target (plugin) ─► Target
 - Labels are not reused across runs (even when an output is identical), and there is no web UI: reviewers work in a CSV.
 - No timeout for in-process Python targets (threads cannot be killed); use the `command` target for hard timeouts.
 - The budget only sees cost the target reports: judge calls are not counted, and usage from failed retry attempts is lost.
-- No licence file has been chosen yet; until one is added, others have no explicit permission to reuse the code.
-- Not published to PyPI (the wheel builds and installs, publishing is a manual decision).
+- The project uses the MIT licence; reuse is permitted under its terms.
+- The PyPI package can lag behind the source repository; users may install an older version unless releases are published and the version gap is stated clearly.
 - On Ctrl-C, jobs already running (or queued on a free worker) may still finish and be saved; the interrupted job is not.
 - Judge prompts defend against injection by delimiting and instruction, which reduces but does not eliminate risk.
 - Per-case secrets/PII handling is the plugin's responsibility; the harness only redacts secret-looking option names in manifests.

@@ -26,7 +26,8 @@ tuples or `function(case, output) -> bool`. These three names are part of the st
   looks inside. `metadata.tags` / `category` drive per-slice results, `metadata.split` the dev/held-out split, `metadata.human_pass` a
   legacy human label.
 - `TargetOutput(output=None, trace=[], error=None, latency_s=0.0, usage={}, retries=0, cached=False)`: what a target returns. Put tool
-  calls in `trace` as dicts (`{"tool": "search", ...}`) so `tool_use` / `max_steps` and the report's step table work; put
+  calls in `trace` as dicts such as `{"tool": "search", "args": {"query": "..."}, "result": {...}}` so `tool_use`,
+  AI-discovery tool checks and the report can inspect the call. `arguments` is also accepted in place of `args`. Put
   `{"input_tokens", "output_tokens", "cost_usd"}` in `usage` for cost accounting and `--max-cost`. Set `error` to report a failure
   without raising.
 - `Score(grader, value, passed, reason="", role="required")`: one grader's verdict. `value` is 0 to 1.

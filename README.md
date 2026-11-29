@@ -2,7 +2,7 @@
   <img src="assets/readme-banner.svg" alt="eval_uate_me — Agent Evaluation Harness" width="100%">
 </p>
 
-**A practical evaluation harness for testing AI agents with repeatable cases, inspectable evidence, and regression gates.**
+**A lightweight evaluation harness that lets Agent developers test behavior, inspect tool traces, and catch regressions without building an evaluation system from scratch.**
 
 `eval_uate_me` is a small, plugin-based Python framework for running an agent against a dataset, scoring its behavior with deterministic rules or an LLM judge, and reviewing the results case by case. It helps teams answer three questions: did the agent behave correctly, what evidence supports the score, and would the evaluation catch a regression?
 
@@ -18,7 +18,21 @@ cases.jsonl → Runner → Target agent → Graders → Results, traces, reports
 - **Inspectable evidence:** keep per-case outputs, grader reasons, errors, costs, latency, and traces.
 - **Regression checks:** compare runs with a baseline and block meaningful drops in CI.
 - **Evaluation quality checks:** use mutation-based meta-evaluation to find cases where a weak grader accepts broken outputs.
-- **AI-assisted discovery:** the current main branch can generate capability and red-team candidate suites with separate reports. This feature is added in v1.0.9.
+- **AI-assisted discovery:** v1.0.9 source can generate capability and red-team candidate suites with separate reports and a remediation prompt.
+
+## Add evaluation to an existing Agent
+
+Connect an Agent as a Python function, HTTP endpoint, command, or plugin. Return the final answer and, when available, tool calls
+in `TargetOutput.trace`. Then define cases and graders, or use `online_case` to generate candidate capability and red-team cases.
+
+```bash
+eval_uate_me check eval.toml
+eval_uate_me offline_case eval.toml
+eval_uate_me report "runs/NAME-AND-TIMESTAMP"
+```
+
+Start with the [Agent integration guide](docs/INTEGRATION.md) for a copyable adapter, trace format, and the AI-discovery workflow.
+Replace `NAME-AND-TIMESTAMP` with the run directory printed by `offline_case`. AI-generated cases are candidates to review; they are not trusted benchmark labels by default.
 
 The core package has no runtime dependencies and supports Python 3.11+. Agent and model provider dependencies are installed separately for each target.
 
@@ -47,4 +61,4 @@ The repository keeps the original customer-support Agent source under `examples/
 | [docs/RELEASING.md](docs/RELEASING.md) | Release history and instructions for preparing a release |
 | [docs/ci/eval-on-pull-request.yml](docs/ci/eval-on-pull-request.yml) | Optional GitHub Actions template for reporting evaluation regressions on pull requests |
 
-The latest release is **v1.0.9**. The core package has no runtime dependencies and supports Python 3.11+. Licensed under the [MIT License](LICENSE).
+The source repository is at **v1.0.10**. `online_case` requires v1.0.9 or newer. Check the [PyPI release history](https://pypi.org/project/eval-uate-me/#history) for the currently published version; use `pip install eval-uate-me` to install it. The core package has no runtime dependencies and supports Python 3.11+. Licensed under the [MIT License](LICENSE).

@@ -25,12 +25,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "eval_uate_me @ git+https://github.com/Chuanhui-Zheng/Eval-uate-Me@v0.5.2"  # latest tag in this repository; update after a release
+      - run: pip install "eval_uate_me @ git+https://github.com/Chuanhui-Zheng/Eval-uate-Me@v1.0.10"
       # Install whatever your eval's plugin needs here, e.g. pip install -e head/path/to/plugin
 
       # Run the same eval on both versions. `|| true`: a failing threshold must not stop the comparison.
-      - run: cd base && eval_uate_me run eval.toml || true
-      - run: cd head && eval_uate_me run eval.toml || true
+      - run: cd base && eval_uate_me offline_case eval.toml || true
+      - run: cd head && eval_uate_me offline_case eval.toml || true
 
       - name: Compare and write the comment
         id: compare

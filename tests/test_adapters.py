@@ -38,6 +38,20 @@ def test_http_target_maps_optional_fields_into_the_result(tmp_path):
         api.close()
 
 
+def test_http_target_flattens_openai_tool_calls_for_trace_graders(tmp_path):
+    call = {"id": "call_1", "type": "function", "function": {
+        "name": "search_docs", "arguments": '{"query":"refund policy"}'}}
+    api = _FakeAPI([(200, {"output": "a0", "tool_calls": [call]})])
+    graders = '[[graders]]\ntype = "tool_use"\nrequired = ["search_docs"]'
+    try:
+        r = run(load_config(_http_cfg(tmp_path, api.url, graders=graders)))[0][0]
+        assert r.passed
+        assert r.result.trace[0]["tool"] == "search_docs"
+        assert r.result.trace[0]["args"] == {"query": "refund policy"}
+    finally:
+        api.close()
+
+
 @pytest.mark.parametrize("reply, expected_error", [
     ((500, {"detail": "boom"}), "HTTP 500"), ((200, ["not", "an", "object"]), "must be an object"),
     ((200, {"nothing": 1}), "no 'output' field"), ((200, {"error": "model overloaded"}), "model overloaded")])

@@ -87,7 +87,29 @@ class HttpTarget(Target):
             output = _dig(body, self.output_field)
         except KeyError:
             return TargetOutput(error=f"response JSON has no '{self.output_field}' field")
-        trace = list(body.get("trace", [])) + [{"tool": str(t)} for t in body.get("tool_calls", [])]
+        raw_trace = body.get("trace", [])
+        trace = list(raw_trace) if isinstance(raw_trace, list) else []
+        for call in body.get("tool_calls", []):
+            if isinstance(call, dict):
+                # Flatten OpenAI chat-completion tool calls as well as the
+                # harness's {tool, args} convention for trace graders.
+                step = dict(call)
+                function = call.get("function")
+                if isinstance(function, dict):
+                    step.setdefault("tool", function.get("name"))
+                    step.setdefault("args", function.get("arguments", {}))
+                if not step.get("tool") and step.get("name"):
+                    step["tool"] = step["name"]
+                if "args" not in step and "arguments" in step:
+                    step["args"] = step["arguments"]
+                if isinstance(step.get("args"), str):
+                    try:
+                        step["args"] = json.loads(step["args"])
+                    except ValueError:
+                        pass  # retain the original string as trace evidence
+                trace.append(step)
+            else:
+                trace.append({"tool": str(call)})
         usage = {k: float(v) for k, v in (body.get("usage") or {}).items() if isinstance(v, (int, float)) and not isinstance(v, bool)}
         if isinstance(body.get("cost_usd"), (int, float)):
             usage["cost_usd"] = float(body["cost_usd"])

@@ -60,9 +60,9 @@ Commands:
   Trace steps that call a tool are dicts with a `tool` key; usage goes in `TargetOutput.usage`.
 - A case passes if the target didn't error and all graders pass. A crashing target fails only its own case.
 
-## AI-assisted case discovery (`discover`)
+## AI-assisted case discovery (`online_case`)
 
-`discover` reads an agent profile, asks the configured generator for two suites, and runs each suite through the target in
+`online_case` reads an agent profile, asks the configured generator for two suites, and runs each suite through the target in
 `eval_config`. Functional cases and adversarial red-team cases are saved and reported separately. Cases labeled `rules`
 must contain deterministic checks; cases labeled `llm` must contain a case-specific rubric and are judged by the configured
 judge backend. A case can combine deterministic checks with an LLM rubric: rule failures fail it immediately, while the
@@ -103,9 +103,9 @@ actually returns tool-call steps and arguments; a trace containing only graph-no
 [DESIGN.md](DESIGN.md) (architecture and trade-offs), and [docs/RELEASING.md](RELEASING.md) (release history and process).
 Licensed under the [MIT licence](../LICENSE).
 
-**Status:** v1.0.8 is the latest tagged release. The current working branch includes additional AI-assisted discovery work.
-The package is not published to PyPI; install from a repository checkout or a release wheel. `API_VERSION` is the plugin
-protocol version and is independent of the package version.
+**Status:** the source repository is v1.0.10. PyPI publication may lag; check its [release history](https://pypi.org/project/eval-uate-me/#history)
+before relying on `pip install eval-uate-me` for commands added in newer source releases. `API_VERSION` is the plugin protocol
+version and is independent of the package version.
 
 ## Platforms
 

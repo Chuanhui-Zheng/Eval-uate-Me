@@ -1,4 +1,4 @@
-__version__ = "1.0.9"
+__version__ = "1.0.10"
 
 from .models import Case, CaseResult, Score, TargetOutput, TraceStep
 from .config import ConfigError, PluginError

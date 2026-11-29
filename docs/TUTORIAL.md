@@ -5,7 +5,7 @@ Every command below is run by `tests/test_tutorial.py`, so this page cannot drif
 
 ## 1. Install and start a project
 ```bash
-pip install -e .               # from the repository root; the package is not yet published to PyPI
+pip install -e .               # from the repository root; installs this source checkout
 ```
 
 ```bash tutorial
@@ -102,6 +102,8 @@ not change the target itself. Add reviewed cases to the maintained benchmark man
 currently records graph-node steps, not the nested ReAct tool-call messages, so this example cannot make definitive checks
 about which nested tool was called. For tool-choice assertions, extend the adapter to expose tool name and arguments in its
 trace. Hosted generation and LLM grading send the supplied agent context and test data to that provider and may incur cost.
+The PyPI package can lag behind this source tutorial; check the [published version](https://pypi.org/project/eval-uate-me/#history)
+before assuming `pip install eval-uate-me` includes `online_case`. For current source features, install this checkout with `pip install -e .`.
 
 ## 5. Repeat runs, advisory checks, a seed
 A non-deterministic system needs repeated runs; a minor check should not decide pass/fail. Edit the config:

@@ -1,5 +1,16 @@
 # Releasing
 
+## v1.0.10 release notes
+
+v1.0.10 improves the path for embedding the harness into an existing Agent. It adds a step-by-step integration guide covering
+Python, HTTP, command, and plugin targets; documents the tool-call trace fields required for tool grading; and normalizes common
+OpenAI-style HTTP tool calls so their names and arguments remain available to graders and reports. README, API, reference, tutorial,
+design, and CI-template documentation are aligned with the current command names and release process.
+
+Verification on Python 3.12: 280 tests passed, 8 skipped, mypy passed, and coverage was 95.05% (above the 93% gate). The wheel and
+source distribution built and passed `twine check`; installing the wheel and running its CLI smoke check also passed. Docker
+container-isolation tests were not run because Docker Desktop/the daemon is unavailable on this machine.
+
 ## v1.0.9 release notes
 
 v1.0.9 adds AI-assisted evaluation discovery and red-team campaigns to the CLI. `online_case` generates and runs separate
