@@ -1,64 +1,48 @@
-<p align="center">
-  <img src="assets/readme-banner.svg" alt="eval_uate_me — Agent Evaluation Harness" width="100%">
-</p>
+# Eval-uate-Me
 
-**A lightweight evaluation harness that lets Agent developers test behavior, inspect tool traces, and catch regressions without building an evaluation system from scratch.**
+Eval-uate-Me evaluates AI customer support assistants, including assistants that retrieve policies or use tools. Give it a customer assistant, your business rules, and your own model API key. It generates new customer questions online, runs them alongside your fixed cases, and writes an HTML report.
 
-`eval_uate_me` is a small, plugin-based Python framework for running an agent against a dataset, scoring its behavior with deterministic rules or an LLM judge, and reviewing the results case by case. It helps teams answer three questions: did the agent behave correctly, what evidence supports the score, and would the evaluation catch a regression?
+A case passes when **both** the authored rules and the live LLM judge pass. Rules verify facts such as price, stock, or tool calls. The judge scores empathy, clarity, grounding, and safety. The evaluator, rather than the generator, attaches your rules to every new question.
 
-```text
-cases.jsonl → Runner → Target agent → Graders → Results, traces, reports, and regression gates
-```
+## Run your first evaluation
 
-## What it provides
-
-- **Repeatable evaluations:** run the same dataset and configuration across agent versions.
-- **Flexible targets:** evaluate a Python function, HTTP service, command, or custom plugin.
-- **Mixed grading:** use exact rules for schemas, labels, and tool behavior; use an LLM judge for open-ended quality.
-- **Inspectable evidence:** keep per-case outputs, grader reasons, errors, costs, latency, and traces.
-- **Regression checks:** compare runs with a baseline and block meaningful drops in CI.
-- **Evaluation quality checks:** use mutation-based meta-evaluation to find cases where a weak grader accepts broken outputs.
-- **AI-assisted discovery:** v1.0.9 source can generate capability and red-team candidate suites with separate reports and a remediation prompt.
-
-## Add evaluation to an existing Agent
-
-Connect an Agent as a Python function, HTTP endpoint, command, or plugin. Return the final answer and, when available, tool calls
-in `TargetOutput.trace`. Then define cases and graders, or use `online_case` to generate candidate capability and red-team cases.
+Install v1.1.0 with Python 3.11 or newer.
 
 ```bash
-eval_uate_me check eval.toml
-eval_uate_me offline_case eval.toml
-eval_uate_me report "runs/NAME-AND-TIMESTAMP"
+python -m pip install eval-uate-me==1.1.0
+eval_uate_me init support-eval
+cd support-eval
 ```
 
-Start with the [Agent integration guide](docs/INTEGRATION.md) for a copyable adapter, trace format, and the AI-discovery workflow.
-Replace `NAME-AND-TIMESTAMP` with the run directory printed by `offline_case`. AI-generated cases are candidates to review; they are not trusted benchmark labels by default.
+Edit the two files that `init` creates.
 
-The core package has no runtime dependencies and supports Python 3.11+. Agent and model provider dependencies are installed separately for each target.
-
-## What the project does
-
-The harness evaluates AI agents against repeatable datasets and configurable target adapters. Deterministic graders check
-verifiable contracts such as schemas, labels, and tool behavior; an LLM judge scores open-ended qualities such as helpfulness
-and tone. Each run records case-level outputs, grader explanations, errors, costs, latency, and available traces. Baseline
-comparison and CI gates help detect regressions, while mutation-based meta-evaluation reveals grader blind spots.
-
-The current working branch also supports AI-assisted evaluation discovery. Given an agent description and optional tools,
-schemas, system prompt, existing cases, and traces, it generates capability and red-team candidate suites, reports them
-separately, and drafts an advisory remediation prompt from observed red-team failures. Generated cases require review before
-being treated as trusted benchmark labels.
-
-The repository keeps the original customer-support Agent source under `examples/customer_triage_eval/`. It is a separate upstream project, not an evaluation fixture shipped by this harness.
-
-## Documentation
-
-| File | Contents |
+| File | What you write |
 |---|---|
-| [docs/TUTORIAL.md](docs/TUTORIAL.md) | Step-by-step guide to installing, running, grading, and gating an evaluation |
-| [docs/REFERENCE.md](docs/REFERENCE.md) | Commands, options, configuration keys, reports, and AI-assisted discovery |
-| [docs/API.md](docs/API.md) | Python API for writing targets, graders, and judge backends |
-| [docs/DESIGN.md](docs/DESIGN.md) | Architecture, design trade-offs, and known limitations |
-| [docs/RELEASING.md](docs/RELEASING.md) | Release history and instructions for preparing a release |
-| [docs/ci/eval-on-pull-request.yml](docs/ci/eval-on-pull-request.yml) | Optional GitHub Actions template for reporting evaluation regressions on pull requests |
+| `agent_adapter.py` | Call your assistant with the customer question and return its reply and optional tool trace. |
+| `case.toml` | Set the target, generator and judge, and describe each policy scenario and its deterministic checks. |
 
-The source repository is at **v1.0.10**. `online_case` requires v1.0.9 or newer. Check the [PyPI release history](https://pypi.org/project/eval-uate-me/#history) for the currently published version; use `pip install eval-uate-me` to install it. The core package has no runtime dependencies and supports Python 3.11+. Licensed under the [MIT License](LICENSE).
+For example, if the correct reply must include a coffee maker's price and stock, write the following scenario. Each scenario adds one fixed case and supplies the rules for its generated variations.
+
+```toml
+# Example: the correct reply must include both "299元" and "8件".
+[[scenarios]]
+id = "coffee-price"
+kind = "functional"
+question = "咖啡机多少钱？有货吗？"
+policy = "咖啡机售价299元，库存8件。"
+expect = "回答售价和当前库存。"
+must_contain = ["299元", "8件"]
+```
+
+Export the API key named by `api_key_env` in both model sections. The starter uses `OPENROUTER_API_KEY`. Use only synthetic or approved support data with a hosted provider, which receives prompts and may bill for the calls.
+
+```bash
+eval_uate_me check case.toml
+eval_uate_me case case.toml --count 50
+```
+
+`--count 50` runs exactly 50 new questions plus one fixed question per scenario. Every completed run stores `cases.jsonl`, `results.jsonl`, `summary.json`, `manifest.json`, and `report.html` under `runs/<name>-<timestamp>/`. See [the integration guide](docs/INTEGRATION.md) for the adapter contract, available rules and report fields.
+
+In v1.1.0, `case` replaces the old `offline_case` and `online_case` commands. Bring fixed examples and the generator and judge settings together in `case.toml`. The lower-level Python engine remains available for existing library integrations.
+
+MIT licensed. See [release notes](docs/RELEASING.md).

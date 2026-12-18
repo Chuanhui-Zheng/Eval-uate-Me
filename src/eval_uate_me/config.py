@@ -48,6 +48,7 @@ class Config:
     local_only: bool = False
     config_sha256: str = ""
     output_dir: Path = Path("runs")
+    case_workflow: dict[str, Any] | None = None
 
 
 MUTATION_OPERATORS = (  # output-level mutation operators (see mutation.py)

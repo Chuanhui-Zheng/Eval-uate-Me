@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eval_uate_me"
-version = "1.0.10"
-description = "A small, plugin-based eval harness"
+version = "1.1.0"
+description = "Evaluate AI customer support assistants with authored rules and live LLM judges"
 readme = "README.md"
 license = {file = "LICENSE"}
-keywords = ["evaluation", "llm", "agents", "eval-harness"]
+keywords = ["evaluation", "llm", "customer-support", "eval-harness"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "License :: OSI Approved :: MIT License",

@@ -175,6 +175,15 @@ def render(run_dir: Path) -> str:
                    f'<div class=card-value>{escape(val)}</div></div>')
     out.append('</div>')
 
+    workflow = manifest.get("case_workflow")
+    if workflow:
+        generated = summary.get("by_tag", {}).get("generated", {}).get("cases", 0)
+        fixed = summary.get("by_tag", {}).get("fixed", {}).get("cases", 0)
+        out.append(f'<p class=meta>{fixed} fixed cases and {generated} generated cases '
+                   f'({workflow["generated_requested"]} requested). Each case requires authored rules and '
+                   'a passing LLM judge. Review generated wording before using it as a benchmark. '
+                   '<a href="cases.jsonl">Case dataset</a></p>')
+
     # ── privacy banner ───────────────────────────────────────────────────────
     if summary.get("privacy_store") == "scores_only":
         out.append('<div class=privacy-banner><b>Privacy mode:</b> inputs, references, outputs, traces and failure reasons '

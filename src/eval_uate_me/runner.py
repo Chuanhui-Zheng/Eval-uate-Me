@@ -270,7 +270,8 @@ def _write_json(path: Path, obj) -> None:
 
 
 def run(cfg: Config, resume: Path | None = None, retry_errors: bool = False,
-        force: bool = False, split: str | None = None) -> tuple[list[CaseResult], dict, Path]:
+        force: bool = False, split: str | None = None, *,
+        run_dir: Path | None = None) -> tuple[list[CaseResult], dict, Path]:
     """Run an eval. Each finished job is appended to results.jsonl immediately, so an interrupted run
     keeps its work; pass `resume=<run dir>` to run only the jobs that are missing."""
     started = datetime.now()
@@ -322,7 +323,7 @@ def run(cfg: Config, resume: Path | None = None, retry_errors: bool = False,
             done = {k: r for k, r in done.items() if r.result.error is None}
         started = datetime.fromisoformat(prior["started_at"]) if prior.get("started_at") else started
     else:
-        out_dir = _new_run_dir(cfg.output_dir, cfg.name)
+        out_dir = run_dir if run_dir is not None else _new_run_dir(cfg.output_dir, cfg.name)
     resumes = prior.get("resumes", 0) + (1 if resume is not None else 0)
 
     # A "look" is a run that includes held-out cases. Each extra look makes the held-out score less independent
@@ -336,6 +337,8 @@ def run(cfg: Config, resume: Path | None = None, retry_errors: bool = False,
         m["resumes"] = resumes
         m["privacy"] = {"store": cfg.privacy_store, "local_only": cfg.local_only}
         m["split"] = split
+        if cfg.case_workflow is not None:
+            m["case_workflow"] = cfg.case_workflow
         if looks:
             m["heldout_looks"] = looks
         _write_json(out_dir / "manifest.json", m)

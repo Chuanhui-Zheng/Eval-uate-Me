@@ -1,5 +1,13 @@
 # Releasing
 
+## v1.1.0 release notes
+
+- Focus the CLI on AI customer support evaluation. `case` replaces `offline_case` and `online_case`.
+- Use one `case.toml` for the assistant, API-key references, case generation and authored rules.
+- Generate exactly the requested number of new questions and include one fixed case per scenario. Check each reply with deterministic rules and a live LLM judge.
+- Store the cases, results, manifest and HTML report together under `runs/`.
+- Migrate old fixed and online configs together using [the integration guide](INTEGRATION.md).
+
 ## v1.0.10 release notes
 
 v1.0.10 improves the path for embedding the harness into an existing Agent. It adds a step-by-step integration guide covering

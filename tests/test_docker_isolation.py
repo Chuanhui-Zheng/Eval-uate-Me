@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from eval_uate_me.cli import main
+from eval_uate_me.cli import _engine_main as main
 from eval_uate_me.config import load_config
 from eval_uate_me.runner import run
 

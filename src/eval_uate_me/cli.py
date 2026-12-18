@@ -26,6 +26,69 @@ from .selftest import format_report, selftest
 
 
 def main(argv: list[str] | None = None) -> int:
+    from .customer import load_customer, run_customer
+    from .scaffold import init_customer
+
+    args_in = sys.argv[1:] if argv is None else argv
+    if args_in and args_in[0] in {"offline_case", "online_case", "run", "discover"}:
+        print("Use eval_uate_me case case.toml --count 50. Run eval_uate_me init <directory> for the combined template.",
+              file=sys.stderr)
+        return 2
+
+    parser = argparse.ArgumentParser(prog="eval_uate_me", description="Evaluate AI customer support assistants")
+    parser.add_argument("--version", action="version", version=f"eval_uate_me {__version__}")
+    commands = parser.add_subparsers(dest="cmd", required=True)
+    case = commands.add_parser("case", help="generate customer scenarios online and run required rules and LLM judging")
+    case.add_argument("config", nargs="?", default="case.toml")
+    case.add_argument("--count", type=int, help="exact number of generated cases (overrides generated_cases in TOML)")
+    case.add_argument("--fail-under", type=float, help="exit 1 below this overall pass rate (0–1)")
+    check = commands.add_parser("check", help="validate the customer evaluation configuration without calling models")
+    check.add_argument("config", nargs="?", default="case.toml")
+    init = commands.add_parser("init", help="create a single case.toml and a Python adapter template")
+    init.add_argument("directory")
+    for command, help_text in (("report", "regenerate a run's report.html"), ("show", "print a run's summary and manifest")):
+        sub = commands.add_parser(command, help=help_text)
+        sub.add_argument("run_dir")
+
+    if args_in == ["worker"]:
+        return _dispatch(argparse.Namespace(cmd="worker"))
+    args = parser.parse_args(args_in)
+    try:
+        if args.cmd == "init":
+            init_customer(args.directory)
+            print(f"Created case.toml and agent_adapter.py in {args.directory}. Connect your assistant, set your API "
+                  "key, then run eval_uate_me case case.toml --count 50 from that directory.")
+            return 0
+        if args.cmd in ("case", "check"):
+            floor = getattr(args, "fail_under", None)
+            if floor is not None and not 0 <= floor <= 1:
+                raise ConfigError("--fail-under must be between 0 and 1")
+            config = load_customer(args.config, getattr(args, "count", None))
+            if args.cmd == "check":
+                print(f"ok: {len(config.scenarios)} fixed + {config.count} generated; rules and live LLM judge required")
+                return 0
+            results, summary, directory = run_customer(config)
+            report.print_report(results, summary, directory)
+            print(f"report: {directory / 'report.html'}")
+            judged = sum(any(s.grader == "customer_quality" and s.detail.get("scores") for s in r.scores) for r in results)
+            if judged != len(results) or summary["incomplete"]:
+                print(f"Evaluation incomplete: {judged}/{summary['planned']} usable LLM judgments. See the report.",
+                      file=sys.stderr)
+                return 3
+            return int(floor is not None and summary["pass_rate"] < floor)
+        return _dispatch(args)
+    except ConfigError as exc:
+        print("config error:\n" + "\n".join(f"  - {m}" for m in exc.problems), file=sys.stderr)
+        return 2
+    except RunInterrupted as exc:
+        print(f"interrupted after {exc.completed}/{exc.planned} cases; partial results in {exc.out_dir}", file=sys.stderr)
+        return 130
+    except KeyboardInterrupt:
+        return 130
+
+
+def _engine_main(argv: list[str] | None = None) -> int:
+    """Exercise the low-level engine tooling without exposing a second product workflow."""
     p = argparse.ArgumentParser(prog="eval_uate_me", description="Plugin-based eval harness")
     p.add_argument("--version", action="version", version=f"eval_uate_me {__version__}")
     sub = p.add_subparsers(dest="cmd", required=True)

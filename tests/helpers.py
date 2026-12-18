@@ -12,7 +12,7 @@ import pytest
 from eval_uate_me import (Case, Grader, Judge, Score, Target, TargetOutput, register_grader, register_judge,
                          register_target)
 
-from eval_uate_me.cli import main
+from eval_uate_me.cli import _engine_main as main
 
 from eval_uate_me.config import load_cases, load_config
 
